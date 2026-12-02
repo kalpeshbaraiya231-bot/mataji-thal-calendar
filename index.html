@@ -243,13 +243,13 @@ function getTurn(date) {
 
 function showToday() {
   const number = getTurn(today);
+
   document.getElementById("todayDate").textContent =
     today.toLocaleDateString("gu-IN", {
       day:"numeric", month:"long", year:"numeric"
     });
 
-  document.getElementById("todayNumber").textContent =
-    number + " નંબર";
+  document.getElementById("todayNumber").textContent = "";
 
   document.getElementById("todayName").textContent =
     members[number - 1];
