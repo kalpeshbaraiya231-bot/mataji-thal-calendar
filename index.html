@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>જય અંબે બહુચર મંદિર – થાળના વારા</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 15px;
+  font-family: sans-serif;
+  background: #fff8ed;
+  color: #402512;
+}
+.container {
+  max-width: 650px;
+  margin: auto;
+}
+header {
+  text-align: center;
+  background: #a83216;
+  color: white;
+  padding: 22px 12px;
+  border-radius: 14px;
+}
+header h2 { margin: 0 0 8px; font-size: 22px; }
+header p { margin: 0; }
+.today {
+  background: white;
+  border: 2px solid #e5a23b;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  margin: 18px 0;
+}
+.today h3 { margin: 0 0 8px; }
+.today-number {
+  font-size: 38px;
+  font-weight: bold;
+  color: #c03916;
+}
+.month {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 0 12px;
+}
+button {
+  border: none;
+  background: #a83216;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 18px;
+}
+#monthName { font-size: 20px; font-weight: bold; }
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+.day-name {
+  text-align: center;
+  font-weight: bold;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.day {
+  background: white;
+  border: 1px solid #ead9c3;
+  border-radius: 8px;
+  min-height: 65px;
+  text-align: center;
+  padding: 7px 1px;
+}
+.day strong { display: block; font-size: 16px; }
+.day span {
+  display: block;
+  font-size: 12px;
+  margin-top: 6px;
+  color: #a83216;
+  font-weight: bold;
+}
+.day.today-date {
+  background: #a83216;
+  color: white;
+  border: 2px solid #e5a23b;
+}
+.day.today-date span { color: white; }
+.day.empty { background: transparent; border: none; }
+.note {
+  text-align: center;
+  font-size: 13px;
+  margin: 18px 0;
+  color: #765b43;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<h2>જય અંબે બહુચર મંદિર</h2>
+<p>(નવો ચોક) – થાળના વારા ની યાદી</p>
+</header>
+
+<div class="today">
+<h3>🙏 આજનો થાળનો વારો 🙏</h3>
+<div id="todayDate"></div>
+<div class="today-number" id="todayNumber"></div>
+<div id="todayName"></div>
+</div>
+
+<div class="month">
+<button onclick="changeMonth(-1)">❮</button>
+<div id="monthName"></div>
+<button onclick="changeMonth(1)">❯</button>
+</div>
+
+<div class="calendar" id="calendar"></div>
+
+<div class="note">
+🙏 જય અંબે બહુચર માં 🙏<br>
+કુલ 75 સભ્યોના વારા – આપમેળે ગણતરી
+</div>
+
+</div>
+
+<script>
+// વારા શરૂ થયાની તારીખ અને નંબર
+const startDate = new Date(2026, 11, 2);
+const startNumber = 19;
+const totalMembers = 75;
+
+// હાલ સભ્યોનાં નામ પછી અહીં ઉમેરવાના છે
+const members = Array.from(
+  {length: totalMembers},
+  (_, i) => "સભ્ય " + (i + 1)
+);
+
+const today = new Date();
+today.setHours(0,0,0,0);
+
+let currentMonth = new Date(
+  today.getFullYear(),
+  today.getMonth(),
+  1
+);
+
+const months = [
+"જાન્યુઆરી","ફેબ્રુઆરી","માર્ચ","એપ્રિલ",
+"મે","જૂન","જુલાઈ","ઓગસ્ટ","સપ્ટેમ્બર",
+"ઓક્ટોબર","નવેમ્બર","ડિસેમ્બર"
+];
+
+const weekdays = [
+"સોમ","મંગળ","બુધ","ગુરુ","શુક્ર","શનિ","રવિ"
+];
+
+function getTurn(date) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const diff = Math.round(
+    (d - startDate) / 86400000
+  );
+  return ((startNumber - 1 + diff) % totalMembers
+    + totalMembers) % totalMembers + 1;
+}
+
+function showToday() {
+  const number = getTurn(today);
+  document.getElementById("todayDate").textContent =
+    today.toLocaleDateString("gu-IN", {
+      day:"numeric", month:"long", year:"numeric"
+    });
+
+  document.getElementById("todayNumber").textContent =
+    number + " નંબર";
+
+  document.getElementById("todayName").textContent =
+    members[number - 1];
+}
+
+function renderCalendar() {
+  const year = currentMonth.getFullYear();
+  const month = currentMonth.getMonth();
+
+  document.getElementById("monthName").textContent =
+    months[month] + " " + year;
+
+  const calendar = document.getElementById("calendar");
+  calendar.innerHTML = "";
+
+  weekdays.forEach(day => {
+    const el = document.createElement("div");
+    el.className = "day-name";
+    el.textContent = day;
+    calendar.appendChild(el);
+  });
+
+  const firstDay = new Date(year, month, 1);
+  const offset = (firstDay.getDay() + 6) % 7;
+  const totalDays = new Date(year, month + 1, 0).getDate();
+
+  for(let i = 0; i < offset; i++) {
+    const empty = document.createElement("div");
+    empty.className = "day empty";
+    calendar.appendChild(empty);
+  }
+
+  for(let day = 1; day <= totalDays; day++) {
+    const date = new Date(year, month, day);
+    const number = getTurn(date);
+
+    const el = document.createElement("div");
+    el.className = "day";
+
+    if(date.getTime() === today.getTime()) {
+      el.classList.add("today-date");
+    }
+
+    el.innerHTML =
+      "<strong>" + day + "</strong>" +
+      "<span>" + number + " નંબર</span>";
+
+    el.title = members[number - 1];
+    calendar.appendChild(el);
+  }
+}
+
+function changeMonth(amount) {
+  currentMonth.setMonth(currentMonth.getMonth() + amount);
+  renderCalendar();
+}
+
+showToday();
+renderCalendar();
+</script>
+</body>
+</html>
