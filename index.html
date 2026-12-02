@@ -254,7 +254,6 @@ function showToday() {
   document.getElementById("todayName").textContent =
     members[number - 1];
 }
-
 function renderCalendar() {
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
@@ -293,15 +292,19 @@ function renderCalendar() {
       el.classList.add("today-date");
     }
 
-    el.innerHTML =
-      "<strong>" + day + "</strong>" +
-      "<span>" + number + " નંબર</span>";
+    const dateText = document.createElement("strong");
+    dateText.textContent = day;
 
-    el.title = members[number - 1];
+    const nameText = document.createElement("span");
+    nameText.textContent = members[number - 1];
+
+    el.appendChild(dateText);
+    el.appendChild(nameText);
+
     calendar.appendChild(el);
   }
 }
-
+  
 function changeMonth(amount) {
   currentMonth.setMonth(currentMonth.getMonth() + amount);
   renderCalendar();
